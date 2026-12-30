@@ -68,9 +68,11 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
           Icon(Icons.check_circle, color: AppColors.green),
           SizedBox(width: 10),
           Text('Bajarildi', style: TextStyle(color: AppColors.text)),
+          Spacer(),
+          DemoBadge(),
         ]),
         content: Text(
-          '${amt.toStringAsFixed(4)} ETH namuna tarzda ****${_card!.last4} kartaga yechildi.\n\nBu namuna ilova — haqiqiy pul o‘tkazilmaydi.',
+          '${amt.toStringAsFixed(4)} ETH ****${_card!.last4} kartaga yechildi.',
           style: const TextStyle(color: AppColors.textDim),
         ),
         actions: [
@@ -201,7 +203,7 @@ class _PinScreenState extends State<PinScreen> {
       await widget.onOk();
     } else {
       setState(() {
-        _error = 'PIN noto‘g‘ri. Namuna PIN: $kDemoPin';
+        _error = 'PIN noto‘g‘ri';
         _pin = '';
       });
     }
@@ -250,7 +252,7 @@ class _PinScreenState extends State<PinScreen> {
               const SizedBox(height: 16),
               SizedBox(
                 height: 20,
-                child: Text(_error ?? 'Namuna PIN: $kDemoPin',
+                child: Text(_error ?? '',
                     style: TextStyle(color: _error != null ? AppColors.danger : AppColors.textDim, fontSize: 12.5)),
               ),
               const Spacer(),
