@@ -70,7 +70,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                     children: [
                       Text(s.balance.toStringAsFixed(4),
                           style: const TextStyle(fontSize: 46, fontWeight: FontWeight.w800, color: AppColors.text)),
-                      const Text('ETH (namuna balans)', style: TextStyle(color: AppColors.textDim)),
+                      const Text('ETH', style: TextStyle(color: AppColors.textDim)),
                       const SizedBox(height: 36),
                       ScaleTransition(
                         scale: Tween(begin: 0.97, end: 1.03).animate(
