@@ -68,7 +68,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold, color: AppColors.text)),
                   const SizedBox(height: 6),
-                  const Text('Namuna hamyon ilovasi · o‘quv maqsadida',
+                  const Text('Namuna (SAMPLE) hamyon ilovasi',
                       textAlign: TextAlign.center, style: TextStyle(color: AppColors.textDim)),
                   const SizedBox(height: 28),
                   TextFormField(
@@ -102,7 +102,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            'Bu o‘quv maqsadidagi namuna ilova. Haqiqiy pul, haqiqiy karta yoki hujjat ma‘lumotlari so‘ralmaydi va saqlanmaydi.',
+                            'Bu namuna (SAMPLE) ilova. Haqiqiy pul, haqiqiy karta yoki hujjat ma‘lumotlari so‘ralmaydi va saqlanmaydi.',
                             style: TextStyle(color: AppColors.textDim, fontSize: 12.5, height: 1.4),
                           ),
                         ),

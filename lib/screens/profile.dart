@@ -98,7 +98,7 @@ class ProfileScreen extends StatelessWidget {
                 SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Bu — o‘quv maqsadidagi namuna ilova. Haqiqiy kriptovalyuta, pul yoki bank kartasi bilan ishlamaydi.',
+                    'Bu — namuna ilova. Haqiqiy kriptovalyuta, pul yoki bank kartasi bilan ishlamaydi.',
                     style: TextStyle(color: AppColors.textDim, fontSize: 12.5, height: 1.4),
                   ),
                 ),
