@@ -49,10 +49,22 @@ class ProfileScreen extends StatelessWidget {
             Row(children: [
               Expanded(child: _stat('Balans', '${s.balance.toStringAsFixed(4)} ETH')),
               const SizedBox(width: 12),
-              Expanded(child: _stat('Bosishlar', '${s.taps}')),
+              Expanded(child: _stat('Daraja', '${s.level}')),
             ]),
             const SizedBox(height: 12),
-            _stat('Kartalar soni', '${s.cards.length}'),
+            Row(children: [
+              Expanded(child: _stat('Streak', '${s.streak} kun')),
+              const SizedBox(width: 12),
+              Expanded(child: _stat('Kartalar soni', '${s.cards.length}')),
+            ]),
+            const SizedBox(height: 24),
+            const Text('Yutuqlar', style: TextStyle(color: AppColors.text, fontWeight: FontWeight.bold, fontSize: 16)),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: _achievements(s).map((a) => _badge(a.$1, a.$2)).toList(),
+            ),
             const SizedBox(height: 24),
             const Text('Oxirgi amallar', style: TextStyle(color: AppColors.text, fontWeight: FontWeight.bold, fontSize: 16)),
             const SizedBox(height: 10),
@@ -109,6 +121,38 @@ class ProfileScreen extends StatelessWidget {
       ),
     );
   }
+
+  List<(String, bool)> _achievements(Store s) => [
+        ('Ilk qadam', s.taps >= 1),
+        ('100 bosish', s.taps >= 100),
+        ('Daraja 5', s.level >= 5),
+        ('Kunlik bonus', s.dailyLast != null),
+        ('7 kun streak', s.streak >= 7),
+        ('Birinchi karta', s.cards.isNotEmpty),
+        ('Omad charxi', s.spinLast != null),
+      ];
+
+  Widget _badge(String label, bool done) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: done ? AppColors.purple.withOpacity(0.2) : Colors.white.withOpacity(0.04),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: done ? AppColors.purpleLight.withOpacity(0.6) : Colors.white.withOpacity(0.08)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(done ? Icons.check_circle : Icons.lock_outline,
+                size: 15, color: done ? AppColors.purpleLight : AppColors.textDim),
+            const SizedBox(width: 6),
+            Text(label,
+                style: TextStyle(
+                    color: done ? AppColors.text : AppColors.textDim,
+                    fontSize: 12.5,
+                    fontWeight: done ? FontWeight.w600 : FontWeight.normal)),
+          ],
+        ),
+      );
 
   Widget _stat(String label, String value) => Container(
         padding: const EdgeInsets.all(16),
