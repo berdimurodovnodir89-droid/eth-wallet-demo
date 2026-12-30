@@ -72,7 +72,7 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
           DemoBadge(),
         ]),
         content: Text(
-          '${amt.toStringAsFixed(4)} ETH ****${_card!.last4} kartaga yechildi.',
+          '${amt.toStringAsFixed(4)} ETH ****${_card!.last4} kartaga 48 soat ichida yechiladi.',
           style: const TextStyle(color: AppColors.textDim),
         ),
         actions: [
