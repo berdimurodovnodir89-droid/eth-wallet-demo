@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -27,7 +28,7 @@ class TxItem {
 }
 
 /// Ilovaning barcha holati — faqat telefon xotirasida (SharedPreferences) saqlanadi.
-/// Hech narsa internetga yuborilmaydi. Bu namuna ilova.
+/// Hech narsa internetga yuborilmaydi.
 class Store extends ChangeNotifier {
   static final Store I = Store._();
   Store._();
@@ -37,13 +38,24 @@ class Store extends ChangeNotifier {
   String name = '';
   String surname = '';
   String phone = '';
-  double balance = 0.0; // ETH (namuna)
+  double balance = 0.0; // ETH
   int taps = 0;
+  int streak = 0;
+  DateTime? dailyLast;
+  DateTime? spinLast;
   List<DemoCard> cards = [];
   List<TxItem> txs = [];
 
   bool get registered => name.isNotEmpty;
   String get fullName => '$name $surname'.trim();
+
+  // Daraja — faoliyatga qarab
+  int get level => taps ~/ 50 + 1;
+  double get levelProgress => (taps % 50) / 50.0;
+  int get tapsToNextLevel => 50 - (taps % 50);
+
+  bool get canClaimDaily => dailyLast == null || DateTime.now().difference(dailyLast!).inHours >= 24;
+  bool get canSpin => spinLast == null || DateTime.now().difference(spinLast!).inHours >= 24;
 
   Future<void> init() async {
     _p = await SharedPreferences.getInstance();
@@ -52,6 +64,11 @@ class Store extends ChangeNotifier {
     phone = _p.getString('phone') ?? '';
     balance = _p.getDouble('balance') ?? 0.0;
     taps = _p.getInt('taps') ?? 0;
+    streak = _p.getInt('streak') ?? 0;
+    final dl = _p.getString('dailyLast');
+    dailyLast = dl == null ? null : DateTime.tryParse(dl);
+    final sl = _p.getString('spinLast');
+    spinLast = sl == null ? null : DateTime.tryParse(sl);
     cards = (jsonDecode(_p.getString('cards') ?? '[]') as List).map((e) => DemoCard.fromJson(e)).toList();
     txs = (jsonDecode(_p.getString('txs') ?? '[]') as List).map((e) => TxItem.fromJson(e)).toList();
   }
@@ -62,6 +79,9 @@ class Store extends ChangeNotifier {
     await _p.setString('phone', phone);
     await _p.setDouble('balance', balance);
     await _p.setInt('taps', taps);
+    await _p.setInt('streak', streak);
+    if (dailyLast != null) await _p.setString('dailyLast', dailyLast!.toIso8601String());
+    if (spinLast != null) await _p.setString('spinLast', spinLast!.toIso8601String());
     await _p.setString('cards', jsonEncode(cards.map((e) => e.toJson()).toList()));
     await _p.setString('txs', jsonEncode(txs.take(50).map((e) => e.toJson()).toList()));
   }
@@ -74,15 +94,42 @@ class Store extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Tangani bosib namuna ETH yig'ish
+  // Tangani bosib ETH yig'ish
   Future<void> tap() async {
     taps++;
     balance += 0.0001;
-    if (taps % 25 == 0) {
-      txs.insert(0, TxItem('Bosib yig‘ildi (25 marta)', 0.0025, DateTime.now()));
-    }
     await _save();
     notifyListeners();
+  }
+
+  // Kunlik bonus — kuniga bir marta. Ketma-ket kunlar streakni oshiradi.
+  Future<double> claimDaily() async {
+    if (!canClaimDaily) return 0;
+    if (dailyLast != null && DateTime.now().difference(dailyLast!).inHours <= 48) {
+      streak += 1;
+    } else {
+      streak = 1;
+    }
+    final reward = 0.005 + (streak - 1) * 0.001;
+    balance += reward;
+    dailyLast = DateTime.now();
+    txs.insert(0, TxItem('Kunlik bonus · streak $streak', reward, DateTime.now()));
+    await _save();
+    notifyListeners();
+    return reward;
+  }
+
+  // Omad charxi — kuniga bir marta tasodifiy bonus
+  Future<double> spin() async {
+    if (!canSpin) return 0;
+    const rewards = [0.0005, 0.001, 0.002, 0.003, 0.005, 0.01];
+    final r = rewards[Random().nextInt(rewards.length)];
+    balance += r;
+    spinLast = DateTime.now();
+    txs.insert(0, TxItem('Omad charxi bonusi', r, DateTime.now()));
+    await _save();
+    notifyListeners();
+    return r;
   }
 
   Future<void> addCard(DemoCard c) async {
@@ -97,7 +144,6 @@ class Store extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Namuna pul yechish
   Future<bool> withdraw(double amount, DemoCard card) async {
     if (amount <= 0 || amount > balance) return false;
     balance -= amount;
@@ -112,6 +158,9 @@ class Store extends ChangeNotifier {
     name = surname = phone = '';
     balance = 0;
     taps = 0;
+    streak = 0;
+    dailyLast = null;
+    spinLast = null;
     cards = [];
     txs = [];
     notifyListeners();
