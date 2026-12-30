@@ -1,0 +1,65 @@
+name: Build ETH Wallet APK
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Logotip va ikonkani yaratish
+        run: |
+          pip install pillow
+          python gen_assets.py
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Android platformasini yaratish (lib ustiga yozmaydi)
+        run: |
+          flutter create --org uz.nodirdev --project-name eth_wallet_demo --platforms=android _tmp
+          cp -r _tmp/android .
+          rm -rf _tmp
+
+      - name: Ilova nomini o'rnatish
+        run: |
+          sed -i 's/android:label="eth_wallet_demo"/android:label="ETH Wallet"/' android/app/src/main/AndroidManifest.xml
+
+      - name: Paketlar
+        run: flutter pub get
+
+      - name: Ilova ikonkasi
+        run: dart run flutter_launcher_icons
+
+      - name: APK yig'ish
+        run: |
+          flutter build apk --release
+          cp build/app/outputs/flutter-apk/app-release.apk ETH_Wallet_Demo.apk
+
+      - name: Release'ga joylash
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: ETH Wallet (Demo) v1.0.${{ github.run_number }}
+          files: ETH_Wallet_Demo.apk
