@@ -142,7 +142,7 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
             const Text('Yechish yakunlandi',
                 style: TextStyle(color: AppColors.text, fontSize: 18, fontWeight: FontWeight.bold)),
             const SizedBox(height: 6),
-            Text('${amt.toStringAsFixed(4)} ETH ****${_card!.last4} kartaga yechildi (mashq).',
+            Text('${amt.toStringAsFixed(4)} ETH ****${_card!.last4} kartaga 48 soat ichida yechiladi (mashq).',
                 textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textDim)),
           ],
         ),
