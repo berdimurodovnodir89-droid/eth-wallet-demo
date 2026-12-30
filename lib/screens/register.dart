@@ -53,6 +53,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const SizedBox(height: 12),
+                  const Align(alignment: Alignment.centerRight, child: DemoBadge()),
                   const SizedBox(height: 20),
                   Center(child: Image.asset('assets/eth_logo.png', width: 120, height: 120)),
                   const SizedBox(height: 16),
@@ -60,7 +61,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold, color: AppColors.text)),
                   const SizedBox(height: 6),
-                  const Text('Namuna ilova · haqiqiy pul emas',
+                  const Text('Hamyon ilovasi',
                       textAlign: TextAlign.center, style: TextStyle(color: AppColors.textDim)),
                   const SizedBox(height: 28),
                   TextFormField(
