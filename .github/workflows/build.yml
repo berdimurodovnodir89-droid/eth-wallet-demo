@@ -44,7 +44,7 @@ jobs:
 
       - name: Ilova nomini o'rnatish
         run: |
-          sed -i 's/android:label="eth_wallet_demo"/android:label="ETH Wallet"/' android/app/src/main/AndroidManifest.xml
+          sed -i 's/android:label="eth_wallet_demo"/android:label="EtherNova"/' android/app/src/main/AndroidManifest.xml
 
       - name: Paketlar
         run: flutter pub get
@@ -55,11 +55,11 @@ jobs:
       - name: APK yig'ish
         run: |
           flutter build apk --release
-          cp build/app/outputs/flutter-apk/app-release.apk ETH_Wallet.apk
+          cp build/app/outputs/flutter-apk/app-release.apk EtherNova.apk
 
       - name: Release'ga joylash
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
-          name: ETH Wallet (O‘quv) v1.0.${{ github.run_number }}
-          files: ETH_Wallet.apk
+          name: EtherNova (O‘quv) v1.0.${{ github.run_number }}
+          files: EtherNova.apk

@@ -64,7 +64,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   const SizedBox(height: 20),
                   Center(child: Image.asset('assets/eth_logo.png', width: 120, height: 120)),
                   const SizedBox(height: 16),
-                  const Text('ETH Wallet',
+                  const Text('EtherNova',
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold, color: AppColors.text)),
                   const SizedBox(height: 6),

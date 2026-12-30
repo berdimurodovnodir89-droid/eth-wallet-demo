@@ -45,8 +45,8 @@ jobs:
 
       - name: Ilova nomini o'rnatish (iOS)
         run: |
-          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName ETH Wallet" ios/Runner/Info.plist || true
-          /usr/libexec/PlistBuddy -c "Set :CFBundleName ETH Wallet" ios/Runner/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName EtherNova" ios/Runner/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Set :CFBundleName EtherNova" ios/Runner/Info.plist || true
 
       - name: Paketlar
         run: flutter pub get
@@ -62,13 +62,13 @@ jobs:
           cd build/ios/iphoneos
           mkdir -p Payload
           cp -r Runner.app Payload/
-          zip -qr ETH_Wallet_unsigned.ipa Payload
+          zip -qr EtherNova_unsigned.ipa Payload
           cd -
-          cp build/ios/iphoneos/ETH_Wallet_unsigned.ipa .
+          cp build/ios/iphoneos/EtherNova_unsigned.ipa .
 
       - name: Release'ga joylash
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ios-v1.0.${{ github.run_number }}
-          name: ETH Wallet (O‘quv) iOS v1.0.${{ github.run_number }}
-          files: ETH_Wallet_unsigned.ipa
+          name: EtherNova (O‘quv) iOS v1.0.${{ github.run_number }}
+          files: EtherNova_unsigned.ipa

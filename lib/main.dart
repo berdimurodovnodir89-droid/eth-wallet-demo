@@ -20,7 +20,7 @@ class EthWalletApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'ETH Wallet',
+      title: 'EtherNova',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
       home: const _Gate(),
