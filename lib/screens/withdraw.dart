@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../theme.dart';
@@ -5,6 +6,7 @@ import '../store.dart';
 import '../widgets/bank_card.dart';
 
 const kDemoPin = '7275';
+const kMinWithdraw = 0.0005;
 
 class WithdrawScreen extends StatefulWidget {
   const WithdrawScreen({super.key});
@@ -15,14 +17,33 @@ class WithdrawScreen extends StatefulWidget {
 class _WithdrawScreenState extends State<WithdrawScreen> {
   final _amount = TextEditingController();
   DemoCard? _card;
+  Timer? _ticker;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!Store.I.canWithdraw && mounted) setState(() {});
+    });
+  }
 
   @override
   void dispose() {
+    _ticker?.cancel();
     _amount.dispose();
     super.dispose();
   }
 
-  void _continue() {
+  void _setPercent(double p) {
+    final s = Store.I;
+    _amount.text = (s.balance * p).toStringAsFixed(4);
+    HapticFeedback.selectionClick();
+    setState(() {});
+  }
+
+  void _snack(String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+
+  Future<void> _continue() async {
     final s = Store.I;
     final amt = double.tryParse(_amount.text.replaceAll(',', '.')) ?? 0;
     if (s.cards.isEmpty) {
@@ -33,14 +54,20 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
       _snack('Pul yechish uchun kartani tanlang');
       return;
     }
-    if (amt <= 0) {
-      _snack('Summani kiriting');
+    if (amt < kMinWithdraw) {
+      _snack('Eng kami ${kMinWithdraw.toStringAsFixed(4)} ETH');
       return;
     }
     if (amt > s.balance) {
       _snack('Balansda yetarli ETH yo‘q');
       return;
     }
+    if (!s.canWithdraw) {
+      _snack('Yechish kuniga bir marta');
+      return;
+    }
+    final ok = await _confirm(amt);
+    if (ok != true || !mounted) return;
     Navigator.push(context, MaterialPageRoute(
       builder: (_) => PinScreen(
         onOk: () async {
@@ -56,7 +83,41 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
     ));
   }
 
-  void _snack(String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+  Future<bool?> _confirm(double amt) {
+    return showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        backgroundColor: AppColors.card,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('Tasdiqlaysizmi?', style: TextStyle(color: AppColors.text)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _row('Summa', '${amt.toStringAsFixed(4)} ETH'),
+            const SizedBox(height: 8),
+            _row('Karta', '****${_card!.last4}'),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Bekor')),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.purple, foregroundColor: Colors.white),
+            child: const Text('Tasdiqlash'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _row(String a, String b) => Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(a, style: const TextStyle(color: AppColors.textDim)),
+          Text(b, style: const TextStyle(color: AppColors.text, fontWeight: FontWeight.bold)),
+        ],
+      );
 
   void _showSuccess(double amt) {
     showDialog(
@@ -64,22 +125,75 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
       builder: (_) => AlertDialog(
         backgroundColor: AppColors.card,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Row(children: [
-          Icon(Icons.check_circle, color: AppColors.green),
-          SizedBox(width: 10),
-          Text('Bajarildi', style: TextStyle(color: AppColors.text)),
-          Spacer(),
-          DemoBadge(),
-        ]),
-        content: Text(
-          '${amt.toStringAsFixed(4)} ETH ****${_card!.last4} kartaga 48 soat ichida yechiladi.',
-          style: const TextStyle(color: AppColors.textDim),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Align(alignment: Alignment.centerRight, child: DemoBadge()),
+            TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: 1),
+              duration: const Duration(milliseconds: 500),
+              curve: Curves.elasticOut,
+              builder: (_, v, __) => Transform.scale(
+                scale: v,
+                child: const Icon(Icons.check_circle, color: AppColors.green, size: 64),
+              ),
+            ),
+            const SizedBox(height: 12),
+            const Text('Yechish yakunlandi',
+                style: TextStyle(color: AppColors.text, fontSize: 18, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 6),
+            Text('${amt.toStringAsFixed(4)} ETH ****${_card!.last4} kartaga yechildi (mashq).',
+                textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textDim)),
+          ],
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('Yopish')),
         ],
       ),
     );
+  }
+
+  void _editTarget() {
+    final c = TextEditingController(text: Store.I.target > 0 ? Store.I.target.toStringAsFixed(4) : '');
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        backgroundColor: AppColors.card,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('Maqsad summa', style: TextStyle(color: AppColors.text)),
+        content: TextField(
+          controller: c,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          style: const TextStyle(color: AppColors.text),
+          decoration: const InputDecoration(hintText: '0.0100', hintStyle: TextStyle(color: AppColors.textDim)),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Store.I.setTarget(0);
+              Navigator.pop(context);
+            },
+            child: const Text('O‘chirish', style: TextStyle(color: AppColors.danger)),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              final v = double.tryParse(c.text.replaceAll(',', '.')) ?? 0;
+              Store.I.setTarget(v);
+              Navigator.pop(context);
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.purple, foregroundColor: Colors.white),
+            child: const Text('Saqlash'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _fmt(Duration d) {
+    final h = d.inHours;
+    final m = d.inMinutes % 60;
+    final s = d.inSeconds % 60;
+    return '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
   }
 
   @override
@@ -112,6 +226,8 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
                 ],
               ),
             ),
+            const SizedBox(height: 16),
+            _targetCard(s),
             const SizedBox(height: 20),
             const Text('Summa (ETH)', style: TextStyle(color: AppColors.textDim)),
             const SizedBox(height: 8),
@@ -124,15 +240,21 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
                 hintStyle: const TextStyle(color: AppColors.textDim),
                 filled: true,
                 fillColor: Colors.white.withOpacity(0.05),
-                suffixIcon: TextButton(
-                  onPressed: () => _amount.text = s.balance.toStringAsFixed(4),
-                  child: const Text('Hammasi', style: TextStyle(color: AppColors.purpleLight)),
-                ),
                 enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: Colors.white.withOpacity(0.08))),
                 focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColors.purple)),
               ),
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                _chip('25%', () => _setPercent(0.25)),
+                const SizedBox(width: 8),
+                _chip('50%', () => _setPercent(0.50)),
+                const SizedBox(width: 8),
+                _chip('Hammasi', () => _setPercent(1.0)),
+              ],
             ),
             const SizedBox(height: 20),
             const Text('Kartani tanlang', style: TextStyle(color: AppColors.textDim)),
@@ -148,27 +270,136 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
               ...s.cards.map((c) => Padding(
                     padding: const EdgeInsets.only(bottom: 12),
                     child: GestureDetector(
-                      onTap: () => setState(() => _card = c),
-                      child: BankCard(card: c, selected: _card?.id == c.id),
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        setState(() => _card = c);
+                      },
+                      child: AnimatedScale(
+                        scale: _card?.id == c.id ? 1.0 : 0.96,
+                        duration: const Duration(milliseconds: 180),
+                        child: BankCard(card: c, selected: _card?.id == c.id),
+                      ),
                     ),
                   )),
             const SizedBox(height: 10),
-            SizedBox(
-              height: 54,
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: _continue,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.purple,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                ),
-                child: const Text('Davom etish', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
-              ),
-            ),
+            _withdrawButton(s),
+            const SizedBox(height: 24),
+            if (s.withdrawals.isNotEmpty) ...[
+              const Text('Oxirgi yechishlar',
+                  style: TextStyle(color: AppColors.text, fontWeight: FontWeight.bold, fontSize: 15)),
+              const SizedBox(height: 10),
+              ...s.withdrawals.take(3).map((t) => Container(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.all(14),
+                    decoration: glass(radius: 14),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.north_east, color: AppColors.purpleLight, size: 18),
+                        const SizedBox(width: 10),
+                        Expanded(child: Text(t.title, style: const TextStyle(color: AppColors.text, fontSize: 13))),
+                        Text(t.amount.toStringAsFixed(4),
+                            style: const TextStyle(color: AppColors.text, fontWeight: FontWeight.bold)),
+                      ],
+                    ),
+                  )),
+            ],
             const SizedBox(height: 20),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _targetCard(Store s) {
+    if (s.target <= 0) {
+      return GestureDetector(
+        onTap: _editTarget,
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: glass(radius: 16),
+          child: const Row(children: [
+            Icon(Icons.flag_outlined, color: AppColors.purpleLight, size: 20),
+            SizedBox(width: 10),
+            Text('Maqsad summa qo‘yish', style: TextStyle(color: AppColors.text)),
+            Spacer(),
+            Icon(Icons.add, color: AppColors.textDim, size: 18),
+          ]),
+        ),
+      );
+    }
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: glass(radius: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.flag, color: AppColors.purpleLight, size: 20),
+              const SizedBox(width: 8),
+              const Text('Maqsad', style: TextStyle(color: AppColors.text, fontWeight: FontWeight.bold)),
+              const Spacer(),
+              Text('${s.balance.toStringAsFixed(4)} / ${s.target.toStringAsFixed(4)} ETH',
+                  style: const TextStyle(color: AppColors.textDim, fontSize: 12)),
+              const SizedBox(width: 8),
+              GestureDetector(onTap: _editTarget, child: const Icon(Icons.edit, color: AppColors.textDim, size: 16)),
+            ],
+          ),
+          const SizedBox(height: 10),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: LinearProgressIndicator(
+              value: s.targetProgress,
+              minHeight: 8,
+              backgroundColor: Colors.white.withOpacity(0.08),
+              valueColor: AlwaysStoppedAnimation(s.targetReached ? AppColors.green : AppColors.purple),
+            ),
+          ),
+          if (s.targetReached) ...[
+            const SizedBox(height: 8),
+            const Text('🎯 Maqsadga yetdingiz! Yechishingiz mumkin.',
+                style: TextStyle(color: AppColors.green, fontSize: 12.5, fontWeight: FontWeight.w600)),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _chip(String label, VoidCallback onTap) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.05),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Colors.white.withOpacity(0.08)),
+          ),
+          child: Text(label, style: const TextStyle(color: AppColors.purpleLight, fontWeight: FontWeight.w600)),
+        ),
+      ),
+    );
+  }
+
+  Widget _withdrawButton(Store s) {
+    final blocked = !s.canWithdraw;
+    return SizedBox(
+      height: 54,
+      width: double.infinity,
+      child: ElevatedButton(
+        onPressed: blocked ? null : _continue,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.purple,
+          foregroundColor: Colors.white,
+          disabledBackgroundColor: Colors.white.withOpacity(0.07),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        ),
+        child: blocked
+            ? Text('Keyingi yechish: ${_fmt(s.withdrawWait)}',
+                style: const TextStyle(color: AppColors.textDim, fontSize: 15, fontWeight: FontWeight.w600))
+            : const Text('Davom etish', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
       ),
     );
   }
