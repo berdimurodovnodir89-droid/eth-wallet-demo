@@ -13,7 +13,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _name = TextEditingController();
   final _surname = TextEditingController();
   final _phone = TextEditingController();
-  bool _agree = false;
 
   @override
   void dispose() {
@@ -37,12 +36,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   void _submit() {
     if (!_form.currentState!.validate()) return;
-    if (!_agree) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Davom etish uchun namuna shartiga rozilik bering')),
-      );
-      return;
-    }
     Store.I.register(_name.text, _surname.text, _phone.text);
   }
 
@@ -60,7 +53,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const SizedBox(height: 12),
-                  const Align(alignment: Alignment.centerRight, child: DemoBadge()),
                   const SizedBox(height: 20),
                   Center(child: Image.asset('assets/eth_logo.png', width: 120, height: 120)),
                   const SizedBox(height: 16),
@@ -68,7 +60,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold, color: AppColors.text)),
                   const SizedBox(height: 6),
-                  const Text('Namuna (SAMPLE) hamyon ilovasi',
+                  const Text('Namuna ilova · haqiqiy pul emas',
                       textAlign: TextAlign.center, style: TextStyle(color: AppColors.textDim)),
                   const SizedBox(height: 28),
                   TextFormField(
@@ -92,34 +84,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     decoration: _dec('Telefon raqami', Icons.phone_outlined),
                     validator: (v) => (v == null || v.trim().length < 7) ? 'To‘g‘ri raqam kiriting' : null,
                   ),
-                  const SizedBox(height: 18),
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: glass(radius: 14),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.info_outline, color: AppColors.purpleLight, size: 20),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            'Bu namuna (SAMPLE) ilova. Haqiqiy pul, haqiqiy karta yoki hujjat ma‘lumotlari so‘ralmaydi va saqlanmaydi.',
-                            style: TextStyle(color: AppColors.textDim, fontSize: 12.5, height: 1.4),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  CheckboxListTile(
-                    value: _agree,
-                    onChanged: (v) => setState(() => _agree = v ?? false),
-                    contentPadding: EdgeInsets.zero,
-                    controlAffinity: ListTileControlAffinity.leading,
-                    activeColor: AppColors.purple,
-                    title: const Text('Bu namuna ilova ekanini tushundim',
-                        style: TextStyle(color: AppColors.text, fontSize: 14)),
-                  ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 24),
                   SizedBox(
                     height: 54,
                     child: ElevatedButton(

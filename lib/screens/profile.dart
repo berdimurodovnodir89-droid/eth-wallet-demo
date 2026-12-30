@@ -52,12 +52,13 @@ class ProfileScreen extends StatelessWidget {
               Expanded(child: _stat('Bosishlar', '${s.taps}')),
             ]),
             const SizedBox(height: 12),
-            _stat('Kartalar soni', '${s.cards.length}'),
+            SizedBox(width: double.infinity, child: _stat('Kartalar soni', '${s.cards.length}')),
             const SizedBox(height: 24),
             const Text('Oxirgi amallar', style: TextStyle(color: AppColors.text, fontWeight: FontWeight.bold, fontSize: 16)),
             const SizedBox(height: 10),
             if (s.txs.isEmpty)
               Container(
+                width: double.infinity,
                 padding: const EdgeInsets.all(16),
                 decoration: glass(radius: 14),
                 child: const Text('Hali amal bajarilmagan', style: TextStyle(color: AppColors.textDim)),
@@ -90,19 +91,9 @@ class ProfileScreen extends StatelessWidget {
                     ),
                   )),
             const SizedBox(height: 20),
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: glass(radius: 14),
-              child: const Row(children: [
-                Icon(Icons.info_outline, color: AppColors.purpleLight, size: 20),
-                SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    'Bu — namuna ilova. Haqiqiy kriptovalyuta, pul yoki bank kartasi bilan ishlamaydi.',
-                    style: TextStyle(color: AppColors.textDim, fontSize: 12.5, height: 1.4),
-                  ),
-                ),
-              ]),
+            const Center(
+              child: Text('Namuna ilova · haqiqiy pul emas',
+                  textAlign: TextAlign.center, style: TextStyle(color: AppColors.textDim, fontSize: 13)),
             ),
             const SizedBox(height: 16),
             SizedBox(
