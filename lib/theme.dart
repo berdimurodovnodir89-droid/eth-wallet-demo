@@ -15,7 +15,7 @@ class AppColors {
   static const danger = Color(0xFFFF5C7A);
 }
 
-const kDemoLabel = 'SAMPLE';
+const kDemoLabel = 'PRACTICE';
 
 ThemeData buildTheme() {
   const scheme = ColorScheme.dark(
