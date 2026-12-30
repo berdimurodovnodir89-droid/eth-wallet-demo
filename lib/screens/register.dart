@@ -102,7 +102,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            'Bu namuna (demo) ilova. Haqiqiy pul, haqiqiy karta yoki hujjat ma‘lumotlari so‘ralmaydi va saqlanmaydi.',
+                            'Bu o‘quv maqsadidagi namuna ilova. Haqiqiy pul, haqiqiy karta yoki hujjat ma‘lumotlari so‘ralmaydi va saqlanmaydi.',
                             style: TextStyle(color: AppColors.textDim, fontSize: 12.5, height: 1.4),
                           ),
                         ),

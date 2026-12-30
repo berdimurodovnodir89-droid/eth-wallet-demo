@@ -62,13 +62,13 @@ jobs:
           cd build/ios/iphoneos
           mkdir -p Payload
           cp -r Runner.app Payload/
-          zip -qr ETH_Wallet_Demo_unsigned.ipa Payload
+          zip -qr ETH_Wallet_unsigned.ipa Payload
           cd -
-          cp build/ios/iphoneos/ETH_Wallet_Demo_unsigned.ipa .
+          cp build/ios/iphoneos/ETH_Wallet_unsigned.ipa .
 
       - name: Release'ga joylash
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ios-v1.0.${{ github.run_number }}
-          name: ETH Wallet (Demo) iOS v1.0.${{ github.run_number }}
-          files: ETH_Wallet_Demo_unsigned.ipa
+          name: ETH Wallet (O‘quv) iOS v1.0.${{ github.run_number }}
+          files: ETH_Wallet_unsigned.ipa

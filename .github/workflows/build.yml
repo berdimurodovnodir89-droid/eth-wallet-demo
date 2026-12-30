@@ -55,11 +55,11 @@ jobs:
       - name: APK yig'ish
         run: |
           flutter build apk --release
-          cp build/app/outputs/flutter-apk/app-release.apk ETH_Wallet_Demo.apk
+          cp build/app/outputs/flutter-apk/app-release.apk ETH_Wallet.apk
 
       - name: Release'ga joylash
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
-          name: ETH Wallet (Demo) v1.0.${{ github.run_number }}
-          files: ETH_Wallet_Demo.apk
+          name: ETH Wallet (O‘quv) v1.0.${{ github.run_number }}
+          files: ETH_Wallet.apk

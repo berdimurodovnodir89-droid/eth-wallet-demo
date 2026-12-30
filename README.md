@@ -1,4 +1,4 @@
-# ETH Wallet (Demo)
+# ETH Wallet (O‘quv namuna)
 
 O‘quv / portfolio maqsadidagi **namuna** kriptohamyon ilovasi (Flutter).
 Bu ilova haqiqiy kriptovalyuta, haqiqiy pul yoki bank kartasi bilan **ishlamaydi**.

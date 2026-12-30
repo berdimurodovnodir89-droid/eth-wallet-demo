@@ -15,7 +15,7 @@ class AppColors {
   static const danger = Color(0xFFFF5C7A);
 }
 
-const kDemoLabel = 'NAMUNA (DEMO)';
+const kDemoLabel = 'O‘QUV';
 
 ThemeData buildTheme() {
   const scheme = ColorScheme.dark(
