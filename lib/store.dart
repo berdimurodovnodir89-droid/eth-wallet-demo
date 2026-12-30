@@ -43,19 +43,29 @@ class Store extends ChangeNotifier {
   int streak = 0;
   DateTime? dailyLast;
   DateTime? spinLast;
+  DateTime? withdrawLast;
+  double target = 0.0; // 0 = o'chiq
   List<DemoCard> cards = [];
   List<TxItem> txs = [];
 
   bool get registered => name.isNotEmpty;
   String get fullName => '$name $surname'.trim();
 
-  // Daraja — faoliyatga qarab
   int get level => taps ~/ 50 + 1;
   double get levelProgress => (taps % 50) / 50.0;
   int get tapsToNextLevel => 50 - (taps % 50);
 
   bool get canClaimDaily => dailyLast == null || DateTime.now().difference(dailyLast!).inHours >= 24;
   bool get canSpin => spinLast == null || DateTime.now().difference(spinLast!).inHours >= 24;
+
+  bool get canWithdraw => withdrawLast == null || DateTime.now().difference(withdrawLast!).inHours >= 24;
+  Duration get withdrawWait =>
+      withdrawLast == null ? Duration.zero : const Duration(hours: 24) - DateTime.now().difference(withdrawLast!);
+
+  bool get targetReached => target > 0 && balance >= target;
+  double get targetProgress => target <= 0 ? 0 : (balance / target).clamp(0.0, 1.0);
+
+  List<TxItem> get withdrawals => txs.where((t) => t.amount < 0).toList();
 
   Future<void> init() async {
     _p = await SharedPreferences.getInstance();
@@ -65,13 +75,15 @@ class Store extends ChangeNotifier {
     balance = _p.getDouble('balance') ?? 0.0;
     taps = _p.getInt('taps') ?? 0;
     streak = _p.getInt('streak') ?? 0;
-    final dl = _p.getString('dailyLast');
-    dailyLast = dl == null ? null : DateTime.tryParse(dl);
-    final sl = _p.getString('spinLast');
-    spinLast = sl == null ? null : DateTime.tryParse(sl);
+    target = _p.getDouble('target') ?? 0.0;
+    dailyLast = _parse(_p.getString('dailyLast'));
+    spinLast = _parse(_p.getString('spinLast'));
+    withdrawLast = _parse(_p.getString('withdrawLast'));
     cards = (jsonDecode(_p.getString('cards') ?? '[]') as List).map((e) => DemoCard.fromJson(e)).toList();
     txs = (jsonDecode(_p.getString('txs') ?? '[]') as List).map((e) => TxItem.fromJson(e)).toList();
   }
+
+  DateTime? _parse(String? v) => v == null ? null : DateTime.tryParse(v);
 
   Future<void> _save() async {
     await _p.setString('name', name);
@@ -80,8 +92,10 @@ class Store extends ChangeNotifier {
     await _p.setDouble('balance', balance);
     await _p.setInt('taps', taps);
     await _p.setInt('streak', streak);
+    await _p.setDouble('target', target);
     if (dailyLast != null) await _p.setString('dailyLast', dailyLast!.toIso8601String());
     if (spinLast != null) await _p.setString('spinLast', spinLast!.toIso8601String());
+    if (withdrawLast != null) await _p.setString('withdrawLast', withdrawLast!.toIso8601String());
     await _p.setString('cards', jsonEncode(cards.map((e) => e.toJson()).toList()));
     await _p.setString('txs', jsonEncode(txs.take(50).map((e) => e.toJson()).toList()));
   }
@@ -94,7 +108,6 @@ class Store extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Tangani bosib ETH yig'ish
   Future<void> tap() async {
     taps++;
     balance += 0.0001;
@@ -102,7 +115,6 @@ class Store extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Kunlik bonus — kuniga bir marta. Ketma-ket kunlar streakni oshiradi.
   Future<double> claimDaily() async {
     if (!canClaimDaily) return 0;
     if (dailyLast != null && DateTime.now().difference(dailyLast!).inHours <= 48) {
@@ -119,7 +131,6 @@ class Store extends ChangeNotifier {
     return reward;
   }
 
-  // Omad charxi — kuniga bir marta tasodifiy bonus
   Future<double> spin() async {
     if (!canSpin) return 0;
     const rewards = [0.0005, 0.001, 0.002, 0.003, 0.005, 0.01];
@@ -130,6 +141,12 @@ class Store extends ChangeNotifier {
     await _save();
     notifyListeners();
     return r;
+  }
+
+  Future<void> setTarget(double t) async {
+    target = t < 0 ? 0 : t;
+    await _save();
+    notifyListeners();
   }
 
   Future<void> addCard(DemoCard c) async {
@@ -147,7 +164,8 @@ class Store extends ChangeNotifier {
   Future<bool> withdraw(double amount, DemoCard card) async {
     if (amount <= 0 || amount > balance) return false;
     balance -= amount;
-    txs.insert(0, TxItem('Pul yechildi · ****${card.last4}', -amount, DateTime.now()));
+    withdrawLast = DateTime.now();
+    txs.insert(0, TxItem('Yechildi · ****${card.last4}', -amount, DateTime.now()));
     await _save();
     notifyListeners();
     return true;
@@ -159,8 +177,10 @@ class Store extends ChangeNotifier {
     balance = 0;
     taps = 0;
     streak = 0;
+    target = 0;
     dailyLast = null;
     spinLast = null;
+    withdrawLast = null;
     cards = [];
     txs = [];
     notifyListeners();
