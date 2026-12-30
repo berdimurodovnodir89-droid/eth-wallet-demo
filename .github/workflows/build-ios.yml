@@ -1,0 +1,74 @@
+name: Build ETH Wallet iOS (IPA)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'lib/**'
+      - 'pubspec.yaml'
+      - '.github/workflows/build-ios.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-ios
+  cancel-in-progress: true
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Logotip va ikonkani yaratish
+        run: |
+          python -m pip install --upgrade pip
+          pip install pillow
+          python gen_assets.py
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: iOS va Android platformalarini yaratish
+        run: |
+          flutter create --org uz.nodirdev --project-name eth_wallet_demo --platforms=android,ios _tmp
+          cp -r _tmp/ios .
+          cp -r _tmp/android .
+          rm -rf _tmp
+
+      - name: Ilova nomini o'rnatish (iOS)
+        run: |
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName ETH Wallet" ios/Runner/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Set :CFBundleName ETH Wallet" ios/Runner/Info.plist || true
+
+      - name: Paketlar
+        run: flutter pub get
+
+      - name: Ilova ikonkasi
+        run: dart run flutter_launcher_icons
+
+      - name: iOS build (imzosiz)
+        run: flutter build ios --release --no-codesign
+
+      - name: IPA yasash (imzosiz)
+        run: |
+          cd build/ios/iphoneos
+          mkdir -p Payload
+          cp -r Runner.app Payload/
+          zip -qr ETH_Wallet_Demo_unsigned.ipa Payload
+          cd -
+          cp build/ios/iphoneos/ETH_Wallet_Demo_unsigned.ipa .
+
+      - name: Release'ga joylash
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ios-v1.0.${{ github.run_number }}
+          name: ETH Wallet (Demo) iOS v1.0.${{ github.run_number }}
+          files: ETH_Wallet_Demo_unsigned.ipa
