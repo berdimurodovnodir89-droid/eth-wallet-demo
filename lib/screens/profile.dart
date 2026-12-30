@@ -52,13 +52,12 @@ class ProfileScreen extends StatelessWidget {
               Expanded(child: _stat('Bosishlar', '${s.taps}')),
             ]),
             const SizedBox(height: 12),
-            SizedBox(width: double.infinity, child: _stat('Kartalar soni', '${s.cards.length}')),
+            _stat('Kartalar soni', '${s.cards.length}'),
             const SizedBox(height: 24),
             const Text('Oxirgi amallar', style: TextStyle(color: AppColors.text, fontWeight: FontWeight.bold, fontSize: 16)),
             const SizedBox(height: 10),
             if (s.txs.isEmpty)
               Container(
-                width: double.infinity,
                 padding: const EdgeInsets.all(16),
                 decoration: glass(radius: 14),
                 child: const Text('Hali amal bajarilmagan', style: TextStyle(color: AppColors.textDim)),
@@ -91,11 +90,6 @@ class ProfileScreen extends StatelessWidget {
                     ),
                   )),
             const SizedBox(height: 20),
-            const Center(
-              child: Text('Namuna ilova · haqiqiy pul emas',
-                  textAlign: TextAlign.center, style: TextStyle(color: AppColors.textDim, fontSize: 13)),
-            ),
-            const SizedBox(height: 16),
             SizedBox(
               height: 50,
               width: double.infinity,
@@ -136,7 +130,7 @@ class ProfileScreen extends StatelessWidget {
         backgroundColor: AppColors.card,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text('Chiqish', style: TextStyle(color: AppColors.text)),
-        content: const Text('Barcha namuna ma‘lumotlar o‘chiriladi. Davom etasizmi?',
+        content: const Text('Barcha ma‘lumotlar o‘chiriladi. Davom etasizmi?',
             style: TextStyle(color: AppColors.textDim)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('Bekor')),
