@@ -38,7 +38,7 @@ jobs:
 
       - name: Android platformasini yaratish (lib ustiga yozmaydi)
         run: |
-          flutter create --org uz.nodirdev --project-name eth_wallet_demo --platforms=android,ios _tmp
+          flutter create --org uz.nodirdev --project-name eth_wallet_demo --platforms=android _tmp
           cp -r _tmp/android .
           rm -rf _tmp
 
